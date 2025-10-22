@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chance Adventure</title>
+  <style>
+    /*=== RESET & FONT ===*/
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    /*=== BACKGROUND ANIMASI ===*/
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(-45deg, #08292e, #0d232d, #110057, #86b8dc);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      color: #c1bbbb;
+      position: relative;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /*=== CONTAINER UTAMA ===*/
+    .container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 10;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    /*=== JUDUL ===*/
+    h1 {
+      font-size: 32px;
+      color: #ffffff;
+      letter-spacing: 2px;
+      text-shadow: 0 0 15px rgba(0, 200, 255, 0.6);
+      margin-bottom: 25px;
+    }
+
+    /*=== BUTTON STYLE ===*/
+    .btn {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      border: none;
+      color: white;
+      padding: 18px 40px;
+      font-size: 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 25px rgba(0, 114, 255, 0.5);
+      margin: 10px;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px rgba(0, 114, 255, 0.8);
+    }
+
+    /*=== QUESTION BOX ===*/
+    .question-box {
+      display: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+      animation: fadeIn 0.8s ease forwards;
+      max-height: 70vh; /* biar tidak keluar layar HP */
+      overflow-y: auto; /* scroll untuk soal panjang */
+    }
+
+    .question-box::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .question-box::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.3);
+      border-radius: 4px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.9); }
+    }
+
+    .fade-out { animation: fadeOut 0.5s ease forwards; }
+
+    p {
+      font-size: 20px;
+      line-height: 1.6;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 26px; }
+      .btn { font-size: 18px; padding: 14px 30px; }
+      p { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CHANCE ADVENTURE 🎲</h1>
+
+    <button id="spinBtn" class="btn">SPIN SOAL</button>
+
+    <div id="questionBox" class="question-box">
+      <p id="questionText"></p>
+      <button id="answerBtn" class="btn" style="display:none;">Lihat Jawaban</button>
+      <p id="answerText" style="display:none; color:#b3eaff;"></p>
+      <button id="backBtn" class="btn" style="display:none;">Kembali</button>
+    </div>
+  </div>
+
+  <script>
+    //=== DATA SOAL & JAWABAN ===
+    const data = [
+      {
+        q: "Sebuah koin dilempar sekali. Berapa banyak hasil yang mungkin?",
+        a: "2 hasil (angka atau gambar)."
+      },
+      {
+        q: "Sebuah dadu dilempar sekali. Berapa banyak kemungkinan hasilnya?",
+        a: "6 kemungkinan."
+      },
+      {
+        q: "Sebuah koin dilempar dua kali. Berapa banyak kemungkinan hasil?",
+        a: "2 × 2 = 4 hasil."
+      },
+      {
+        q: "Dua dadu dilempar bersamaan. Banyak kemungkinan hasil adalah?",
+        a: "6 × 6 = 36 hasil."
+      },
+      {
+        q: "Dalam sebuah kode terdiri dari 3 huruf berbeda dari A–Z. Banyak kode yang dapat dibuat?",
+        a: "26 × 25 × 24 = 15.600 kode."
+      },
+      {
+        q: "Dari angka 1–5 dibuat bilangan 3 digit tanpa pengulangan. Banyaknya bilangan?",
+        a: "5 × 4 × 3 = 60 bilangan"
+      },
+      {
+        q: "Dari angka 0–9 dibuat bilangan 3 digit dengan pengulangan. Banyaknya bilangan?",
+        a: "10 × 10 × 10 = 1.000 bilangan."
+      },
+      {
+        q:"Jika tersedia 3 baju dan 4 celana, banyak cara berpakaian berbeda adalah?",
+        a: "3 × 4 = 12 cara."
+      },
+      {
+        q: "Dari 5 siswa, akan dipilih 1 ketua. Banyaknya cara?",
+        a: "5 cara."
+      },
+      {
+        q: "Dari 4 huruf A, B, C, D dibuat susunan 2 huruf berbeda. Banyaknya susunan?",
+        a: "4 × 3 = 12 susunan."
+      },
+      {
+        q: "Dari 6 warna cat, dipilih 1 warna untuk tembok. Banyak pilihan?",
+        a: "6."
+      },
+      {
+        q: "Dua koin dilempar. Berapa peluang muncul dua gambar?",
+        a: "1/4."
+      },
+      {
+        q: "Sebuah dadu dilempar. Peluang muncul bilangan genap?",
+        a: "3/6 = 1/2"
+      },
+      {
+        q: "Sebuah kartu diambil dari 52 kartu. Peluang mendapat kartu As?",
+        a: "4/52 = 1/13."
+      },
+      {
+        q: "Dari angka 1–9, peluang mengambil bilangan prima?",
+        a: "Bilangan prima: 2,3,5,7 → 4/9"
+      },
+      {
+        q: "Peluang mengambil kartu hati dari satu set kartu remi (52 kartu)?",
+        a: "13/52 = 1/4."
+      },
+      {
+        q: " Dari 12 siswa dipilih ketua, wakil, dan sekretaris!",
+        a: "P(12,3) = 12×11×10 = 1.320 cara."
+      },
+      {
+        q: "Dari 1–9, dibuat bilangan genap 3 digit tanpa pengulangan!",
+        a: "4 × 8 × 7 = 224 bilangan."
+      },
+      {
+        q: "Sebuah kotak berisi 4 bola merah dan 2 bola putih. Peluang ambil 1 merah dan 1 putih?",
+        a: "[C(4,1)×C(2,1)] / C(6,2) = 8/15."
+      },
+      {
+        q: "Dalam kata “MATEMATIKA” ada berapa susunan berbeda hurufnya?",
+        a: "10! / (2!×2!×2!) = 453.600."
+      },
+      {
+        q: "Dari 7 siswa akan dibuat susunan duduk di 3 kursi berbeda!",
+        a: "P(7,3) = 7×6×5 = 210 cara."
+      },
+      {
+        q: "Tiga dadu dilempar. Peluang muncul semuanya angka genap?",
+        a: "(1/2)³ = 1/8."
+      },
+      {
+        q: "Dari 4 pria dan 3 wanita, dipilih 2 orang. Peluang keduanya wanita?",
+        a: "C(3,2)/C(7,2) = 3/21 = 1/7"
+      },
+      {
+        q: "Dari 5 bola merah dan 3 bola biru, diambil 2 bola sekaligus. Peluang keduanya merah?",
+        a: "C(5,2)/C(8,2) = 10/28 = 5/14."
+      },
+      {
+        q: "Sebuah dadu dilempar dua kali. Peluang muncul jumlah mata 7?",
+        a: "6/36 = 1/6."
+      },
+      {
+        q: "Dari 6 siswa, akan dibuat barisan. Banyak susunan berbeda?",
+        a: "6! = 720 susunan."
+      },
+      {
+        q: "Dari 10 siswa akan dipilih 4 untuk mengikuti lomba!",
+        a: "C(10,4) = 210."
+      },
+      {
+        q: "Dari huruf A, B, C, D, E dibentuk susunan 3 huruf berbeda!",
+        a: "P(5,3) = 5×4×3 = 60."
+      },
+      {
+        q: "Dari 8 orang, dipilih 3 orang sebagai panitia tanpa memperhatikan jabatan!",
+        a: "C(8,3) = 56 cara."
+      },
+      {
+        q: "Dari 5 siswa akan dipilih 2 untuk menjadi ketua dan wakil. Banyak cara?",
+        a: "P(5,2) = 5 × 4 = 20 cara."
+      },
+      {
+        q: "Dari 6 soal ujian, siswa hanya harus menjawab 4 soal. Banyak cara memilih soal yang akan dijawab?",
+        a: "C(6,4) = 15 cara."
+      },
+      {
+        q: "Dari 8 kursi, 3 ditempati siswa perempuan bersebelahan. Banyak susunan seluruh siswa (5 laki, 3 perempuan)?",
+        a: "3 perempuan dianggap satu blok → total 6 blok → 6! × 3! = 4.320."
+      },
+      {
+        q: "Sebuah dadu dilempar 3 kali. Peluang muncul tepat satu angka 6?",
+        a: "C(3,1)×(1/6)×(5/6)² = 75/216."
+      },
+      {
+        q: "Dalam kelas 12 siswa, akan dipilih 5 orang. Peluang terpilihnya seorang siswa tertentu (misalnya Budi)?",
+        a: "5/12."
+      },
+      {
+        q: "Peluang muncul angka ganjil pada dua pelemparan dadu?",
+        a: "(3/6)² = 1/4."
+      },
+      {
+        q: "Dari 5 kartu (A,2,3,4,5) diambil dua kartu sekaligus. Peluang jumlahnya 6?",
+        a: "Pasangan: (1,5),(2,4) → 2/10 = 1/5."
+      },
+      {
+        q: "Dari huruf H, A, R, I, P dibentuk susunan 5 huruf. Peluang huruf A di posisi kedua?",
+        a: "A tetap di posisi ke-2 → 4! / 5! = 24/120 = 1/5."
+      },
+      {
+        q: "Peluang muncul minimal satu gambar saat dua koin dilempar!",
+        a: "1 – peluang semua angka = 1 – 1/4 = 3/4."
+      },
+      {
+        q: "Dari 8 siswa (4 laki-laki, 4 perempuan) dipilih 3 agar terdiri dari minimal 1 perempuan!",
+        a: "C(8,3)=56; semua laki-laki = C(4,3)=4 → 56–4 = 52 cara."
+      },
+      {
+        q: "Dari 10 orang, dipilih 4 sebagai regu tanpa memperhatikan urutan, kemudian 1 di antaranya jadi ketua.",
+        a: "C(10,4) × 4 = 210 × 4 = 840 cara."
+      },
+    ];
+
+    const spinBtn = document.getElementById("spinBtn");
+    const questionBox = document.getElementById("questionBox");
+    const questionText = document.getElementById("questionText");
+    const answerText = document.getElementById("answerText");
+    const answerBtn = document.getElementById("answerBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    //=== EVENT SPIN ===
+    spinBtn.addEventListener("click", () => {
+      const random = data[Math.floor(Math.random() * data.length)];
+      questionText.textContent = random.q;
+      answerText.textContent = random.a;
+
+      spinBtn.style.display = "none";
+      questionBox.style.display = "block";
+      answerBtn.style.display = "inline-block";
+      answerText.style.display = "none";
+      backBtn.style.display = "none";
+    });
+
+    //=== EVENT LIHAT JAWABAN ===
+    answerBtn.addEventListener("click", () => {
+      answerText.style.display = "block";
+      answerBtn.style.display = "none";
+      backBtn.style.display = "inline-block";
+    });
+
+    //=== EVENT KEMBALI ===
+    backBtn.addEventListener("click", () => {
+      questionBox.classList.add("fade-out");
+      setTimeout(() => {
+        questionBox.style.display = "none";
+        questionBox.classList.remove("fade-out");
+        spinBtn.style.display = "inline-block";
+      }, 500);
+    });
+  </script>
+</body>
+</html>
