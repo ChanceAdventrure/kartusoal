@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chance Adventure</title>
+  <title>Chance Adventure Duel 🎲</title>
   <style>
-    /*=== RESET & FONT ===*/
     * {
       margin: 0;
       padding: 0;
@@ -13,7 +12,6 @@
       font-family: "Poppins", sans-serif;
     }
 
-    /*=== BACKGROUND ANIMASI ===*/
     body {
       height: 100vh;
       overflow: hidden;
@@ -30,7 +28,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /*=== CONTAINER UTAMA ===*/
     .container {
       position: absolute;
       top: 50%;
@@ -39,10 +36,9 @@
       text-align: center;
       z-index: 10;
       width: 90%;
-      max-width: 600px;
+      max-width: 650px;
     }
 
-    /*=== JUDUL ===*/
     h1 {
       font-size: 32px;
       color: #ffffff;
@@ -51,13 +47,12 @@
       margin-bottom: 25px;
     }
 
-    /*=== BUTTON STYLE ===*/
     .btn {
       background: linear-gradient(135deg, #00c6ff, #0072ff);
       border: none;
       color: white;
-      padding: 18px 40px;
-      font-size: 20px;
+      padding: 16px 32px;
+      font-size: 18px;
       border-radius: 50px;
       cursor: pointer;
       transition: 0.3s;
@@ -70,7 +65,6 @@
       box-shadow: 0 0 40px rgba(0, 114, 255, 0.8);
     }
 
-    /*=== QUESTION BOX ===*/
     .question-box {
       display: none;
       background: rgba(255, 255, 255, 0.1);
@@ -79,17 +73,8 @@
       backdrop-filter: blur(8px);
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
       animation: fadeIn 0.8s ease forwards;
-      max-height: 70vh; /* biar tidak keluar layar HP */
-      overflow-y: auto; /* scroll untuk soal panjang */
-    }
-
-    .question-box::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    .question-box::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.3);
-      border-radius: 4px;
+      max-height: 70vh;
+      overflow-y: auto;
     }
 
     @keyframes fadeIn {
@@ -111,9 +96,49 @@
       margin-bottom: 20px;
     }
 
+    .player-box {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .player {
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 15px;
+      width: 45%;
+      min-width: 200px;
+    }
+
+    .player h3 {
+      color: #b3eaff;
+      margin-bottom: 8px;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #result {
+      font-size: 22px;
+      color: #00ffcc;
+      margin-top: 20px;
+      font-weight: bold;
+      text-shadow: 0 0 15px rgba(0,255,255,0.6);
+    }
+
     @media (max-width: 480px) {
       h1 { font-size: 26px; }
-      .btn { font-size: 18px; padding: 14px 30px; }
+      .btn { font-size: 16px; padding: 12px 24px; }
       p { font-size: 18px; }
     }
   </style>
@@ -121,19 +146,32 @@
 <body>
   <div class="container">
     <h1>CHANCE ADVENTURE 🎲</h1>
-
     <button id="spinBtn" class="btn">SPIN SOAL</button>
 
     <div id="questionBox" class="question-box">
       <p id="questionText"></p>
-      <button id="answerBtn" class="btn" style="display:none;">Lihat Jawaban</button>
+
+      <div class="player-box">
+        <div class="player">
+          <h3>Pemain 1</h3>
+          <input type="password" id="answerP1" placeholder="Jawaban kamu..." />
+          <button id="submitP1" class="btn">Kirim</button>
+        </div>
+        <div class="player">
+          <h3>Pemain 2</h3>
+          <input type="password" id="answerP2" placeholder="Jawaban kamu..." />
+          <button id="submitP2" class="btn">Kirim</button>
+        </div>
+      </div>
+
       <p id="answerText" style="display:none; color:#b3eaff;"></p>
+      <div id="result"></div>
+
       <button id="backBtn" class="btn" style="display:none;">Kembali</button>
     </div>
   </div>
 
   <script>
-    //=== DATA SOAL & JAWABAN ===
     const data = [
       {
         q: "Sebuah koin dilempar sekali. Berapa banyak hasil yang mungkin?(Mudah)",
@@ -297,34 +335,53 @@
       },
     ];
 
+
     const spinBtn = document.getElementById("spinBtn");
     const questionBox = document.getElementById("questionBox");
     const questionText = document.getElementById("questionText");
     const answerText = document.getElementById("answerText");
-    const answerBtn = document.getElementById("answerBtn");
     const backBtn = document.getElementById("backBtn");
+    const result = document.getElementById("result");
 
-    //=== EVENT SPIN ===
+    const inputP1 = document.getElementById("answerP1");
+    const inputP2 = document.getElementById("answerP2");
+    const submitP1 = document.getElementById("submitP1");
+    const submitP2 = document.getElementById("submitP2");
+
+    let currentAnswer = "";
+    let winner = null;
+
     spinBtn.addEventListener("click", () => {
       const random = data[Math.floor(Math.random() * data.length)];
       questionText.textContent = random.q;
-      answerText.textContent = random.a;
+      currentAnswer = random.a.toLowerCase().trim();
 
       spinBtn.style.display = "none";
       questionBox.style.display = "block";
-      answerBtn.style.display = "inline-block";
-      answerText.style.display = "none";
+      result.textContent = "";
       backBtn.style.display = "none";
+      answerText.style.display = "none";
+      inputP1.value = "";
+      inputP2.value = "";
+      winner = null;
     });
 
-    //=== EVENT LIHAT JAWABAN ===
-    answerBtn.addEventListener("click", () => {
-      answerText.style.display = "block";
-      answerBtn.style.display = "none";
-      backBtn.style.display = "inline-block";
-    });
+    function checkAnswer(player, input) {
+      if (winner) return; // jika sudah ada pemenang
 
-    //=== EVENT KEMBALI ===
+      const jawaban = input.value.toLowerCase().trim();
+      if (jawaban === currentAnswer.toLowerCase()) {
+        winner = player;
+        result.textContent = `🎉 ${player} MENANG!`;
+        backBtn.style.display = "inline-block";
+      } else {
+        result.textContent = `${player} salah!`;
+      }
+    }
+
+    submitP1.addEventListener("click", () => checkAnswer("Pemain 1", inputP1));
+    submitP2.addEventListener("click", () => checkAnswer("Pemain 2", inputP2));
+
     backBtn.addEventListener("click", () => {
       questionBox.classList.add("fade-out");
       setTimeout(() => {
@@ -336,4 +393,3 @@
   </script>
 </body>
 </html>
-
